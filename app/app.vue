@@ -1,8 +1,7 @@
 <template>
   <div>
     <NuxtRouteAnnouncer />
-    <h1>住みたい地域さがし</h1>
+    <title>住みたい地域さがし</title>
     <NuxtPage />
-    <NuxtWelcome />
   </div>
 </template>
