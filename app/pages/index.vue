@@ -69,6 +69,10 @@ const areas: Area[] = [
 <template>
   <div>
     <h1>地域一覧</h1>
-    <p>{{ areas[0]?.name }}</p>
+    <ul>
+      <li v-for="area in areas" :key="area.id">
+        {{ area.name }}
+      </li>
+    </ul>
   </div>
 </template>
