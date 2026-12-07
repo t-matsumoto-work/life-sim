@@ -70,12 +70,12 @@ const areas: Area[] = [
   <div>
     <h1>地域一覧</h1>
     <ul>
-  <li v-for="area in areas" :key="area.id">
-    <h3>{{ area.name }}</h3>
-    <p>{{ area.catchphrase }}</p>
-    <p>{{ area.tags.join(', ') }}</p>
-  </li>
-</ul>
+      <li v-for="area in areas" :key="area.id">
+        <h3>{{ area.name }}</h3>
+        <p>{{ area.catchphrase }}</p>
+        <p>{{ area.tags.join(', ') }}</p>
+      </li>
+    </ul>
   </div>
 </template>
 
@@ -106,5 +106,4 @@ li p {
   margin: 0.25rem 0;
   font-size: 1rem;
 }
-
 </style>
