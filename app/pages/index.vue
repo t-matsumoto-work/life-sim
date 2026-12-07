@@ -18,7 +18,7 @@ const areas: Area[] = [
     name: '吉祥寺',
     prefecture: '東京都',
     catchphrase: '公園とカフェがそろう街',
-    tags: ['カフェが多い', '公園が近い', '駅が近い', 'カフェが多い'],
+    tags: ['カフェが多い', '公園が近い', '駅が近い'],
     rentAverage: 90000,
     thumbnailMediaId: 'kichijoji-thumb',
     mediaIds: [],
@@ -64,14 +64,52 @@ const areas: Area[] = [
     mediaIds: [],
   },
 ];
+
+// すべての地域のタグを1つの箱に集め、同じタグは1つだけ残して、一覧にする
+const allTags = [...new Set(areas.flatMap((area) => area.tags))];
+
+const selectedTags = ref<string[]>([]);
+
+// クリックするたびに追加・削除されるタグの箱
+function toggleTag(tag: string) {
+  // もし selectedTags にこの tag が含まれていたら
+  if (selectedTags.value.includes(tag)) {
+    // 取り除く
+    selectedTags.value = selectedTags.value.filter((t) => t !== tag);
+  } else {
+    // 含まれていなければ加える
+    selectedTags.value.push(tag);
+  }
+}
 </script>
 
 <template>
   <div>
     <h1>地域一覧</h1>
+
+    <ul>
+      <li v-for="tag in allTags" :key="tag">
+        <button
+          :class="{ active: selectedTags.includes(tag) }"
+          type="button"
+          @click="toggleTag(tag)"
+        >
+          {{ tag }}
+        </button>
+      </li>
+    </ul>
+
+    <!-- 選択されたタグ -->
+    <p style="font-weight: bold; text-align: center">選択されたタグ</p>
+    <ul>
+      <li v-for="tag in selectedTags" :key="tag">
+        <p>{{ tag }}</p>
+      </li>
+    </ul>
+
     <ul>
       <li v-for="area in areas" :key="area.id">
-        <h3>{{ area.name }}</h3>
+        <h2>{{ area.name }}</h2>
         <p>{{ area.catchphrase }}</p>
         <p>{{ area.tags.join(', ') }}</p>
       </li>
@@ -105,5 +143,15 @@ li h3 {
 li p {
   margin: 0.25rem 0;
   font-size: 1rem;
+}
+
+li button {
+  width: 100%;
+  cursor: pointer;
+}
+
+button.active {
+  background-color: #007bff;
+  color: white;
 }
 </style>
