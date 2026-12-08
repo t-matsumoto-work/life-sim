@@ -81,6 +81,13 @@ function toggleTag(tag: string) {
     selectedTags.value.push(tag);
   }
 }
+
+// 絞り込み
+const filteredAreas = computed(() => {
+  return areas.filter((area) => {
+    return selectedTags.value.every((tag) => area.tags.includes(tag));
+  });
+});
 </script>
 
 <template>
@@ -107,8 +114,12 @@ function toggleTag(tag: string) {
       </li>
     </ul>
 
-    <ul>
-      <li v-for="area in areas" :key="area.id">
+    <!-- 絞り込み後の地域一覧 -->
+    <p v-if="filteredAreas.length === 0">
+      条件に合う地域が見つかりませんでした。
+    </p>
+    <ul v-else>
+      <li v-for="area in filteredAreas" :key="area.id">
         <h2>{{ area.name }}</h2>
         <p>{{ area.catchphrase }}</p>
         <p>{{ area.tags.join(', ') }}</p>
@@ -135,7 +146,7 @@ li {
   text-align: center;
 }
 
-li h3 {
+li h2 {
   margin: 0.5rem 0;
   font-size: 1.5rem;
 }
