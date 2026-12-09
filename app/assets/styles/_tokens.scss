@@ -1,0 +1,27 @@
+:root {
+  /* 色（役割ベース） */
+  --color-text: #1f2937;
+  --color-text-muted: #6b7280;
+  --color-bg: #ffffff;
+  --color-surface: #f9fafb;
+  --color-border: #e5e7eb;
+  --color-accent: #2563eb;
+  --color-on-accent: #ffffff; /* アクセント色の上に置く文字色 */
+
+  /* 余白 */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+
+  /* 文字サイズ */
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+  --font-size-xl: 1.75rem;
+
+  /* 角丸 */
+  --radius-md: 0.5rem;
+  --radius-full: 9999px; /* チップ・丸いボタン */
+}

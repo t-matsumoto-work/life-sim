@@ -88,17 +88,27 @@ const filteredAreas = computed(() => {
     return selectedTags.value.every((tag) => area.tags.includes(tag));
   });
 });
+
+// リセット
+function resetSelectedTags() {
+  selectedTags.value = [];
+}
 </script>
 
 <template>
-  <div>
-    <h1>地域一覧</h1>
+  <div class="area-list">
+    <h1 class="area-list__title">地域一覧</h1>
 
-    <ul>
+    <!-- タグの選択（押すたびに選択・解除が切り替わる） -->
+    <ul class="area-list__tags">
       <li v-for="tag in allTags" :key="tag">
         <button
-          :class="{ active: selectedTags.includes(tag) }"
           type="button"
+          class="area-list__tag-button"
+          :class="{
+            'area-list__tag-button--active': selectedTags.includes(tag),
+          }"
+          :aria-pressed="selectedTags.includes(tag)"
           @click="toggleTag(tag)"
         >
           {{ tag }}
@@ -106,63 +116,168 @@ const filteredAreas = computed(() => {
       </li>
     </ul>
 
-    <!-- 選択されたタグ -->
-    <p style="font-weight: bold; text-align: center">選択されたタグ</p>
-    <ul>
-      <li v-for="tag in selectedTags" :key="tag">
-        <p>{{ tag }}</p>
+    <!-- 選択されたタグ（見出しとリセットボタンを1行に並べる） -->
+    <div class="area-list__selected-header">
+      <p class="area-list__selected-label">選択されたタグ</p>
+      <!-- 選択解除ボタン -->
+      <button
+        type="button"
+        class="area-list__reset-button"
+        :disabled="selectedTags.length === 0"
+        @click="resetSelectedTags"
+      >
+        リセット
+      </button>
+    </div>
+    <ul class="area-list__selected-tags">
+      <li
+        v-for="tag in selectedTags"
+        :key="tag"
+        class="area-list__selected-tag"
+      >
+        {{ tag }}
       </li>
     </ul>
 
     <!-- 絞り込み後の地域一覧 -->
-    <p v-if="filteredAreas.length === 0">
+    <p v-if="filteredAreas.length === 0" class="area-list__empty">
       条件に合う地域が見つかりませんでした。
     </p>
-    <ul v-else>
-      <li v-for="area in filteredAreas" :key="area.id">
-        <h2>{{ area.name }}</h2>
-        <p>{{ area.catchphrase }}</p>
-        <p>{{ area.tags.join(', ') }}</p>
+    <ul v-else class="area-list__areas">
+      <li v-for="area in filteredAreas" :key="area.id" class="area-list__area">
+        <h2 class="area-list__area-name">{{ area.name }}</h2>
+        <p class="area-list__area-catchphrase">{{ area.catchphrase }}</p>
+        <p class="area-list__area-tags">{{ area.tags.join(', ') }}</p>
       </li>
     </ul>
   </div>
 </template>
 
-<style scoped>
-/* このコンポーネント内の要素にだけ適用される */
-h1 {
-  font-size: 2rem;
-  margin-bottom: 1rem;
-  text-align: center;
-}
-ul {
-  list-style-type: none;
-  padding: 0;
-}
+<style scoped lang="scss">
+// 地域一覧ページ。クラス名は本家 BEM（Block = area-list）。
+// スマホ幅を基本に書く（モバイルファースト）。PC 向けの切り替えは W2 で mixin を用意してから足す。
+.area-list {
+  max-width: 40rem; // PC で横に広がりすぎないようにする
+  margin-inline: auto;
+  padding: var(--space-md);
 
-li {
-  margin: 0.5rem 0;
-  background-color: #f0f0f0;
-  text-align: center;
-}
+  &__title {
+    margin-bottom: var(--space-lg);
+    font-size: var(--font-size-xl);
+    text-align: center;
+  }
 
-li h2 {
-  margin: 0.5rem 0;
-  font-size: 1.5rem;
-}
+  // タグの選択ボタン（チップ型。折り返して並べる）
+  &__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-lg);
+    list-style: none;
+  }
 
-li p {
-  margin: 0.25rem 0;
-  font-size: 1rem;
-}
+  &__tag-button {
+    padding: var(--space-xs) var(--space-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
 
-li button {
-  width: 100%;
-  cursor: pointer;
-}
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
 
-button.active {
-  background-color: #007bff;
-  color: white;
+    &--active {
+      border-color: var(--color-accent);
+      background-color: var(--color-accent);
+      color: var(--color-on-accent);
+    }
+  }
+
+  // 選択されたタグ
+  &__selected-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-sm);
+    margin-bottom: var(--space-xs);
+  }
+
+  &__selected-label {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    font-weight: bold;
+  }
+
+  // タグのボタンと同じチップ型で、控えめな見た目にする
+  &__reset-button {
+    padding: 0 var(--space-sm);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    background-color: var(--color-bg);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+    cursor: pointer;
+
+    &:focus-visible {
+      outline: 2px solid var(--color-accent);
+      outline-offset: 2px;
+    }
+
+    // 何も選んでいないときは押せないことが分かる見た目にする
+    &:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+    }
+  }
+
+  &__selected-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-xs) var(--space-sm);
+    min-height: 1.5em; // 何も選んでいないときに下の一覧が上下に動かないようにする
+    margin-bottom: var(--space-lg);
+    list-style: none;
+  }
+
+  &__selected-tag {
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+  }
+
+  // 0件のとき
+  &__empty {
+    padding: var(--space-lg);
+    color: var(--color-text-muted);
+    text-align: center;
+  }
+
+  // 地域の一覧（W2 で AreaCard に切り出す）
+  &__areas {
+    display: grid;
+    gap: var(--space-md);
+    list-style: none;
+  }
+
+  &__area {
+    padding: var(--space-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-surface);
+  }
+
+  &__area-name {
+    margin-bottom: var(--space-xs);
+    font-size: var(--font-size-lg);
+  }
+
+  &__area-tags {
+    margin-top: var(--space-sm);
+    color: var(--color-text-muted);
+    font-size: var(--font-size-sm);
+  }
 }
 </style>
