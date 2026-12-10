@@ -68,9 +68,10 @@ const areas: Area[] = [
 // すべての地域のタグを1つの箱に集め、同じタグは1つだけ残して、一覧にする
 const allTags = [...new Set(areas.flatMap((area) => area.tags))];
 
+// クリックするたびに追加・削除されるタグの箱
 const selectedTags = ref<string[]>([]);
 
-// クリックするたびに追加・削除されるタグの箱
+
 function toggleTag(tag: string) {
   // もし selectedTags にこの tag が含まれていたら
   if (selectedTags.value.includes(tag)) {
